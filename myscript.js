@@ -232,6 +232,7 @@ let score=0;
 let direction="right";
 let previousx=[];
 let previousy=[];
+
 for(let i=0; i<10; i++){
     newdiv= document.createElement("div");
     newdiv.classList.add('row');
@@ -245,11 +246,30 @@ for(let i=0; i<10; i++){
         newdiv.appendChild(myButton);
     }
 }
+
+let myButton = document.createElement("button");
+myButton.textContent = "Start";
+myButton.style.color = "Black";
+myButton.style.fontSize = "20px";
+myButton.style.fontWeight = "Bold";
+myButton.style.background = "Blue";
+myButton.style.width = "100px";
+myButton.style.aspectRatio = "3/1";
+document.getElementById("snakeresetspot").appendChild(myButton);
+myButton.addEventListener("click",(event)=>snakestart(myButton));
+
+function snakestart(button){
+    update();
+    button.remove();
+}
+
 console.log(map);
 function resetsnake(button){
     console.log("resetsnake")
     headx=0;
     heady=0;
+    previousx=[]
+    previousy=[]
     document.getElementById("snakescore").innerHTML = "Score: 0";
     button.remove();
     direction="right";
@@ -298,7 +318,18 @@ async function update() {
     if (direction=="up"){
         heady-=1;
     }
-    if (headx>9 || heady>9 || headx<0 || heady<0){
+    let collision = false;
+    for (let i=0; i<previousx.length; i++){
+        if (headx==previousx[i] && heady==previousy[i]){
+            collision=true;
+            console.log(collision);
+        }
+    }
+    if (previousx.length==0){
+        collision=false;
+    }
+    
+    if (headx>9 || heady>9 || headx<0 || heady<0 || collision==true){
         document.getElementById("snakescore").innerHTML = "Game over!";
         let myButton = document.createElement("button");
         myButton.textContent = "Reset";
@@ -315,8 +346,23 @@ async function update() {
     if (headx==fruitx && heady==fruity){
         score++;
         document.getElementById("snakescore").innerHTML = "Score: "+score;
-        fruitx = Math.floor(Math.random()*10);
-        fruity = Math.floor(Math.random()*10);
+        let fruitplaced = false;
+        while (fruitplaced==false){
+            fruitx = Math.floor(Math.random()*10);
+            fruity = Math.floor(Math.random()*10);
+            let collision = false;
+            for (let i=0; i<previousx.length; i++){
+                if (fruitx==previousx[i] && fruity==previousy[i]){
+                    collision=true;
+                }
+            }
+            if (fruitx==headx && fruity==heady){
+                collision=true;
+            }
+            if (collision==false){
+                fruitplaced=true;
+            }
+        }
     } else {
         previousx.shift();
         previousy.shift();
@@ -334,6 +380,6 @@ async function update() {
     await delay(300);
     update();
 }
-update();
+
 
 //#endregion
